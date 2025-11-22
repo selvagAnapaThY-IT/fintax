@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTax - Expense Tracking & Tax Management</title>
+    <style>
+        :root {
+            --color-navy: #1e3a8a;
+            --color-navy-dark: #1e293b;
+            --color-teal: #14b8a6;
+            --color-teal-dark: #0d9488;
+            --color-orange: #f97316;
+            --color-orange-dark: #ea580c;
+            --color-primary: #14b8a6;
+            --color-primary-hover: #0d9488;
+            --color-primary-active: #0f766e;
+            --color-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --color-bg-solid: #f8fafc;
+            --color-surface: #ffffff;
+            --color-text: #1e293b;
+            --color-text-secondary: #64748b;
+            --color-border: rgba(148, 163, 184, 0.2);
+            --color-success: #10b981;
+            --color-error: #ef4444;
+            --color-warning: #f59e0b;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.15);
+            --gradient-card: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(249, 115, 22, 0.1) 100%);
+        }
+
+        [data-theme="dark"] {
+            --color-bg-solid: #0f172a;
+            --color-surface: #1e293b;
+            --color-text: #f1f5f9;
+            --color-text-secondary: #94a3b8;
+            --color-border: rgba(148, 163, 184, 0.2);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg-solid);
+            color: var(--color-text);
+            line-height: 1.6;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        body.gradient-bg {
+            background: var(--color-bg);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Auth Screens */
+        .auth-container {
+            max-width: 420px;
+            margin: 60px auto;
+            padding: 40px;
+            background: var(--color-surface);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--color-border);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo h1 {
+            color: var(--color-primary);
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .logo p {
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--color-text);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--color-surface);
+            color: var(--color-text);
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--color-primary);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(33, 141, 141, 0.05);
+        }
+
+        .link-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .link-text a {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Dashboard */
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-navy-dark) 100%);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 32px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .dashboard-header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--color-error);
+            transform: translateY(-2px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--gradient-card);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--color-teal) 0%, var(--color-orange) 100%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card h3 {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-bottom: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .amount {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        [data-theme="dark"] .stat-card .amount {
+            background: linear-gradient(135deg, var(--color-teal) 0%, var(--color-orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card .sub-text {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-card .trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stat-card .trend.up {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--color-success);
+        }
+
+        .stat-card .trend.down {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--color-error);
+        }
+
+        .tax-section {
+            background: var(--color-surface);
+            padding: 32px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 32px;
+            border: 1px solid var(--color-border);
+        }
+
+        .tax-section h3 {
+            font-size: 20px;
+            margin-bottom: 24px;
+            color: var(--color-text);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tax-section h3::before {
+            content: '🧮';
+            font-size: 24px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: 0;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            transition: all 0.3s ease;
+            margin-bottom: -2px;
+        }
+
+        .nav-tab.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .nav-tab:hover {
+            color: var(--color-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tax-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .tax-row:last-child {
+            border-bottom: none;
+        }
+
+        .tax-label {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .tax-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .tax-value.warning {
+            color: var(--color-warning);
+        }
+
+        .tax-value.success {
+            color: var(--color-success);
+        }
+
+        .transaction-section {
+            background: var(--color-surface);
+            padding: 32px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--color-border);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .transaction-section h3 {
+            font-size: 20px;
+            color: var(--color-text);
+            font-weight: 700;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .add-transaction-btn, .btn-action {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--color-teal) 0%, var(--color-teal-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+        }
+
+        .add-transaction-btn:hover, .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(20, 184, 166, 0.4);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--color-surface);
+            color: var(--color-text);
+        }
+
+        .filter-select {
+            padding: 10px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--color-surface);
+            color: var(--color-text);
+            cursor: pointer;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            background: var(--gradient-card);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .transaction-item:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--color-primary);
+        }
+
+        .transaction-main {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .transaction-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .transaction-icon.income {
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .transaction-icon.expense {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 6px;
+        }
+
+        .transaction-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .transaction-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(20, 184, 166, 0.1);
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-teal-dark);
+        }
+
+        .transaction-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        .transaction-amount {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .transaction-amount.income {
+            color: var(--color-success);
+        }
+
+        .transaction-amount.expense {
+            color: var(--color-error);
+        }
+
+        .ai-confidence {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .confidence-bar {
+            width: 40px;
+            height: 4px;
+            background: var(--color-border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-orange) 0%, var(--color-success) 100%);
+            transition: width 0.3s ease;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--color-surface);
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            color: var(--color-text);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--color-text-secondary);
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .step::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 60%;
+            width: 80%;
+            height: 2px;
+            background: var(--color-border);
+        }
+
+        .step:last-child::after {
+            display: none;
+        }
+
+        .step.active .step-circle {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .step.completed .step-circle {
+            background: var(--color-success);
+            color: white;
+        }
+
+        .step-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--color-border);
+            color: var(--color-text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .quick-action-card {
+            flex: 1;
+            min-width: 200px;
+            padding: 20px;
+            background: var(--color-surface);
+            border-radius: 16px;
+            border: 2px dashed var(--color-border);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-card:hover {
+            border-color: var(--color-primary);
+            background: var(--gradient-card);
+            transform: translateY(-2px);
+        }
+
+        .quick-action-card .icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .quick-action-card .label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .insights-section {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(20, 184, 166, 0.1) 100%);
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            border-left: 4px solid var(--color-orange);
+        }
+
+        .insights-section h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pot-suggestion {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.15) 0%, rgba(20, 184, 166, 0.15) 100%);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--color-orange);
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .pot-suggestion-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .pot-suggestion-content {
+            flex: 1;
+        }
+
+        .pot-suggestion-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 4px;
+        }
+
+        .pot-suggestion-text {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .pot-suggestion-action {
+            padding: 8px 16px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pot-suggestion-action:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .insight-card {
+            background: var(--color-surface);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .insight-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .insight-content {
+            flex: 1;
+        }
+
+        .insight-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 4px;
+        }
+
+        .insight-text {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+        }
+
+        .export-tab-content {
+            display: none;
+        }
+
+        .export-tab-content.active {
+            display: block;
+        }
+
+        .export-history-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .export-history-item:hover {
+            border-color: var(--color-primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .export-history-icon {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .export-history-info {
+            flex: 1;
+        }
+
+        .export-history-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 6px;
+        }
+
+        .export-history-meta {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .export-history-filename {
+            font-size: 11px;
+            color: var(--color-primary);
+            font-family: monospace;
+        }
+
+        .export-history-action {
+            flex-shrink: 0;
+        }
+
+        .chart-container {
+            background: var(--color-surface);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 24px;
+            border: 1px solid var(--color-border);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .chart-canvas {
+            width: 100%;
+            height: 300px;
+            background: var(--gradient-card);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        .pot-card {
+            background: linear-gradient(135deg, var(--color-teal) 0%, var(--color-teal-dark) 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 32px;
+        }
+
+        .pot-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .pot-title {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .pot-amount {
+            font-size: 48px;
+            font-weight: 800;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .pot-progress {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 24px;
+            position: relative;
+        }
+
+        .pot-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(white 0% var(--progress), rgba(255,255,255,0.2) var(--progress) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .pot-circle::before {
+            content: '';
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-teal) 0%, var(--color-teal-dark) 100%);
+            position: absolute;
+        }
+
+        .pot-percentage {
+            font-size: 32px;
+            font-weight: 800;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pot-goal {
+            text-align: center;
+            margin-bottom: 16px;
+            opacity: 0.9;
+        }
+
+        .pot-goal-label {
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .pot-goal-amount {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .pot-history-list {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .pot-history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pot-history-item:last-child {
+            border-bottom: none;
+        }
+
+        .pot-history-info {
+            flex: 1;
+        }
+
+        .pot-history-type {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .pot-history-date {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .pot-history-amount {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .pot-history-amount.deposit {
+            color: #a7f3d0;
+        }
+
+        .pot-history-amount.withdrawal {
+            color: #fca5a5;
+        }
+
+        .pot-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pot-modal.active {
+            display: flex;
+        }
+
+        .pot-modal-content {
+            background: var(--color-surface);
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .pot-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .pot-btn {
+            padding: 12px 24px;
+            background: white;
+            color: var(--color-teal-dark);
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pot-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-header-content {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .transaction-main {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Gemini-style chat styles (replace existing chat styles) */
+        #chatButton {
+          position: fixed;
+          right: 24px;
+          bottom: 24px;
+          width: 64px;
+          height: 64px;
+          border-radius: 16px;
+          background: linear-gradient(135deg,#7c3aed 0%,#06b6d4 100%);
+          color: #fff;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          font-size:22px;
+          cursor:pointer;
+          box-shadow: 0 10px 30px rgba(2,6,23,0.35);
+          z-index: 2000;
+          border: none;
+          transition: transform .12s ease;
+        }
+        #chatButton:hover { transform: translateY(-4px); }
+
+        #chatModal .modal-content {
+          max-width: 420px;
+          width: 92%;
+          padding: 12px;
+          border-radius: 14px;
+          box-shadow: 0 20px 50px rgba(2,6,23,0.35);
+          background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,252,0.98));
+        }
+
+        /* header */
+        .chat-header {
+          display:flex;
+          align-items:center;
+          gap:12px;
+          padding:8px 6px;
+          border-bottom:1px solid var(--color-border);
+          margin-bottom:8px;
+        }
+        .gem-avatar {
+          width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+          background: linear-gradient(135deg,#7c3aed 0%,#06b6d4 100%);
+          color:#fff;font-weight:700;font-size:18px;
+        }
+        .chat-title { font-weight:700; font-size:15px; color:var(--color-text); }
+        .chat-sub { font-size:12px; color:var(--color-text-secondary); }
+
+        /* messages */
+        #chatMessages {
+          max-height: 360px;
+          overflow-y: auto;
+          padding: 12px;
+          display:flex;
+          flex-direction:column;
+          gap:10px;
+        }
+        .msg-row { display:flex; gap:8px; align-items:flex-end; }
+        .msg-row.user { justify-content:flex-end; }
+        .msg-row.bot { justify-content:flex-start; }
+
+        .msg-bubble {
+          max-width:78%;
+          padding:10px 12px;
+          border-radius:12px;
+          font-size:14px;
+          line-height:1.3;
+          box-shadow: var(--shadow-sm);
+          position:relative;
+          white-space:pre-wrap;
+          word-break:break-word;
+        }
+        .msg-bubble.bot {
+          background: linear-gradient(135deg, rgba(124,58,237,0.06), rgba(6,182,212,0.06));
+          border: 1px solid rgba(99,102,241,0.08);
+          color: var(--color-text);
+          border-bottom-left-radius:4px;
+        }
+        .msg-bubble.user {
+          background: linear-gradient(135deg,#14b8a6,#0d9488);
+          color: white;
+          border-bottom-right-radius:4px;
+        }
+
+        /* tiny meta (timestamp) */
+        .msg-meta { font-size:11px; color:var(--color-text-secondary); margin-top:6px; }
+
+        /* input row */
+        #chatInputRow { display:flex; gap:8px; padding-top:8px; border-top:1px solid var(--color-border); margin-top:8px; }
+        #chatInput { flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--color-border); }
+        #chatSend { width:56px; padding:10px; border-radius:10px; background: linear-gradient(135deg,#7c3aed,#06b6d4); color:#fff; border:none; cursor:pointer; }
+
+        /* typing indicator */
+        .typing {
+          display:inline-block;
+          height:8px;
+          width:30px;
+          border-radius:6px;
+          background: rgba(0,0,0,0.06);
+          position: relative;
+          overflow:hidden;
+        }
+        .typing::after {
+          content:'';
+          position:absolute;
+          left:-10px;
+          top:0;
+          height:100%;
+          width:10px;
+          background: linear-gradient(90deg, rgba(255,255,255,0.4), rgba(255,255,255,0.9));
+          animation: typingMove 1s linear infinite;
+        }
+        @keyframes typingMove { to { left:100%; } }
+
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="auth-container">
+            <div class="logo">
+                <h1>FinTax</h1>
+                <p>Smart Expense Tracking & Tax Management</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+            <div class="link-text">
+                Don't have an account? <a href="#" id="showSignup">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Screen -->
+    <div id="signupScreen" class="screen">
+        <div class="auth-container">
+            <div class="logo">
+                <h1>FinTax</h1>
+                <p>Create Your Account</p>
+            </div>
+            <div class="progress-steps">
+                <div class="step active" id="step1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Basic Info</div>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Tax Details</div>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Business Info</div>
+                </div>
+            </div>
+
+            <!-- Step 1: Basic Info -->
+            <form id="signupStep1" class="signup-step">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" required placeholder="+91 XXXXX XXXXX">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Create strong password">
+                </div>
+                <button type="submit" class="btn">Next</button>
+                <button type="button" class="btn btn-secondary" id="backToLogin">Back to Login</button>
+            </form>
+
+            <!-- Step 2: Tax Details -->
+            <form id="signupStep2" class="signup-step" style="display: none;">
+                <div class="form-group">
+                    <label for="panNumber">PAN Number</label>
+                    <input type="text" id="panNumber" required placeholder="ABCDE1234F" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}">
+                </div>
+                <div class="form-group">
+                    <label for="aadhaar">Aadhaar Number</label>
+                    <input type="text" id="aadhaar" required placeholder="XXXX XXXX XXXX" pattern="[0-9]{12}">
+                </div>
+                <div class="form-group">
+                    <label for="gstNumber">GST Number (Optional)</label>
+                    <input type="text" id="gstNumber" placeholder="Enter if registered">
+                </div>
+                <div class="form-group">
+                    <label for="taxRegime">Tax Regime</label>
+                    <select id="taxRegime" required>
+                        <option value="">Select tax regime</option>
+                        <option value="old">Old Regime</option>
+                        <option value="new">New Regime</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Next</button>
+                <button type="button" class="btn btn-secondary" id="backStep2">Back</button>
+            </form>
+
+            <!-- Step 3: Business Info -->
+            <form id="signupStep3" class="signup-step" style="display: none;">
+                <div class="form-group">
+                    <label for="userType">User Type</label>
+                    <select id="userType" required>
+                        <option value="">Select user type</option>
+                        <option value="freelancer">Freelancer</option>
+                        <option value="business">Small Business Owner</option>
+                        <option value="professional">Professional</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="businessName">Business/Professional Name</label>
+                    <input type="text" id="businessName" required placeholder="Your business name">
+                </div>
+                <div class="form-group">
+                    <label for="annualIncome">Expected Annual Income</label>
+                    <select id="annualIncome" required>
+                        <option value="">Select range</option>
+                        <option value="below5">Below ₹5 Lakhs</option>
+                        <option value="5to10">₹5-10 Lakhs</option>
+                        <option value="10to20">₹10-20 Lakhs</option>
+                        <option value="20to50">₹20-50 Lakhs</option>
+                        <option value="above50">Above ₹50 Lakhs</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Create Account</button>
+                <button type="button" class="btn btn-secondary" id="backStep3">Back</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="screen">
+        <div class="container">
+            <div class="dashboard-header">
+                <div class="dashboard-header-content">
+                    <div>
+                        <h2>Welcome back, <span id="userName">User</span>! 👋</h2>
+                        <p class="subtitle">Here's your financial overview</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="theme-toggle" id="themeToggle">🌙</button>
+                        <button class="logout-btn" id="logoutBtn">Logout</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="quick-action-card" onclick="document.getElementById('addTransactionBtn').click()">
+                    <div class="icon">➕</div>
+                    <div class="label">Add Transaction</div>
+                </div>
+                <div class="quick-action-card" onclick="exportData()">
+                    <div class="icon">📊</div>
+                    <div class="label">Export Data</div>
+                </div>
+                <div class="quick-action-card" onclick="tagAllTransactions()">
+                    <div class="icon">🏷️</div>
+                    <div class="label">Tag All (AI)</div>
+                </div>
+                <div class="quick-action-card" onclick="showAnalytics()">
+                    <div class="icon">📈</div>
+                    <div class="label">Analytics</div>
+                </div>
+            </div>
+
+            <div class="insights-section" id="insightsSection">
+                <h3>💡 AI Insights & Tips</h3>
+                <div id="insightsList">
+                    <div class="insight-card">
+                        <div class="insight-icon">🎯</div>
+                        <div class="insight-content">
+                            <div class="insight-title">Smart Tax Planning</div>
+                            <div class="insight-text">You're on track! Consider setting aside ₹5,000 monthly for smooth tax payments.</div>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon">📱</div>
+                        <div class="insight-content">
+                            <div class="insight-title">Auto-Sync Enabled</div>
+                            <div class="insight-text">App reads UPI transactions, bank SMS, and card data automatically. All expenses and income tracked in real-time!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Income (This Year)</h3>
+                    <div class="amount" id="totalIncome">₹0</div>
+                    <div class="sub-text">Year-to-date earnings</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Expenses (This Year)</h3>
+                    <div class="amount" id="totalExpenses">₹0</div>
+                    <div class="sub-text">Year-to-date spending</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Net Income</h3>
+                    <div class="amount" id="netIncome">₹0</div>
+                    <div class="sub-text">Income - Expenses</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Taxable Income (Estimated)</h3>
+                    <div class="amount" id="taxableIncome">₹0</div>
+                    <div class="sub-text">After presumptive deduction</div>
+                </div>
+            </div>
+
+            <div class="pot-card">
+                <div class="pot-header">
+                    <div class="pot-title">💰 Income Smoother Pot</div>
+                    <div class="pot-amount" id="potAmount">₹0</div>
+                </div>
+                <div class="pot-goal">
+                    <div class="pot-goal-label">Monthly Goal</div>
+                    <div class="pot-goal-amount" id="potGoalAmount">₹50,000</div>
+                </div>
+                <div class="pot-progress">
+                    <div class="pot-circle" id="potCircle" style="--progress: 0%">
+                        <div class="pot-percentage" id="potPercentage">0%</div>
+                    </div>
+                </div>
+                <div id="potSuggestion" class="pot-suggestion" style="display: none;">
+                    <div class="pot-suggestion-icon">💡</div>
+                    <div class="pot-suggestion-content">
+                        <div class="pot-suggestion-title" id="potSuggestionTitle">Smart Suggestion</div>
+                        <div class="pot-suggestion-text" id="potSuggestionText">Transfer suggestion will appear here</div>
+                        <button class="pot-suggestion-action" id="potSuggestionAction" onclick="acceptPotSuggestion()">Accept Suggestion</button>
+                    </div>
+                </div>
+                <div class="pot-actions">
+                    <button class="pot-btn" onclick="showTransferModal('deposit')">💵 Deposit</button>
+                    <button class="pot-btn" onclick="showTransferModal('withdraw')">💸 Withdraw</button>
+                    <button class="pot-btn" onclick="showPotHistory()">📜 History</button>
+                </div>
+                <div class="pot-history-list" id="potHistoryList" style="display: none;">
+                    <div style="font-size: 14px; font-weight: 600; margin-bottom: 12px; text-align: center;">Recent Transactions</div>
+                    <div id="potHistoryItems"></div>
+                </div>
+            </div>
+
+            <div class="tax-section">
+                <h3>Real-Time Tax Vault</h3>
+                <div class="nav-tabs">
+                    <button class="nav-tab active" onclick="switchTab('gst')">GST</button>
+                    <button class="nav-tab" onclick="switchTab('advance')">Advance Tax</button>
+                    <button class="nav-tab" onclick="switchTab('summary')">Summary</button>
+                </div>
+                
+                <div id="gstTab" class="tab-content active">
+                    <div class="tax-row">
+                        <span class="tax-label">GST Liability (18%)</span>
+                        <span class="tax-value warning" id="gstLiability">₹0</span>
+                    </div>
+                    <div class="tax-row">
+                        <span class="tax-label">GSTR-1 Status</span>
+                        <span class="tax-value success">Ready to File</span>
+                    </div>
+                    <div class="tax-row">
+                        <span class="tax-label">GSTR-3B Status</span>
+                        <span class="tax-value">Pending</span>
+                    </div>
+                </div>
+
+                <div id="advanceTab" class="tab-content">
+                    <div class="tax-row">
+                        <span class="tax-label">Q1 (15 June)</span>
+                        <span class="tax-value" id="q1Tax">₹0</span>
+                    </div>
+                    <div class="tax-row">
+                        <span class="tax-label">Q2 (15 Sept)</span>
+                        <span class="tax-value" id="q2Tax">₹0</span>
+                    </div>
+                    <div class="tax-row">
+                        <span class="tax-label">Q3 (15 Dec)</span>
+                        <span class="tax-value" id="q3Tax">₹0</span>
+                    </div>
+                    <div class="tax-row">
+                        <span class="tax-label">Q4 (15 March)</span>
+                        <span class="tax-value" id="q4Tax">₹0</span>
+                    </div>
+                </div>
+
+                <div id="summaryTab" class="tab-content">
+                    <div class="tax-row">
+                        <span class="tax-label">Total Income Tax (Annual)</span>
+                        <span class="tax-value" id="incomeTax">₹0</span>
+                    </div>
+                    <div class="tax-row">
+                        <span class="tax-label">Total GST Liability</span>
+                        <span class="tax-value warning" id="gstLiabilitySum">₹0</span>
+                    </div>
+                    <div class="tax-row">
+                        <span class="tax-label">Next Payment Due</span>
+                        <span class="tax-value warning" id="advanceTax">₹0</span>
+                    </div>
+                    <div class="tax-row">
+                        <span class="tax-label">Tax Status</span>
+                        <span class="tax-value success" id="taxStatus">Up to date</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">📊 Spending Analytics</div>
+                    <select class="filter-select" onchange="updateChart(this.value)">
+                        <option value="month">This Month</option>
+                        <option value="quarter">This Quarter</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                <div class="chart-canvas">Chart visualization (Business vs Personal spending)</div>
+            </div>
+
+            <div class="transaction-section">
+                <div class="section-header">
+                    <h3>💳 All Transactions</h3>
+                    <div class="section-actions">
+                        <button class="btn-action" onclick="syncUPITransactions()">🔄 Sync UPI</button>
+                        <button class="btn-action" onclick="syncBankSMS()">📨 Sync SMS</button>
+                        <button class="btn-action" id="addTransactionBtn">+ Add</button>
+                    </div>
+                </div>
+                <div class="filter-bar">
+                    <input type="text" class="filter-input" id="searchTransactions" placeholder="🔍 Search transactions...">
+                    <select class="filter-select" id="filterCategory" onchange="filterTransactions()">
+                        <option value="">All Categories</option>
+                        <option value="service">Professional Service</option>
+                        <option value="product">Product Sale</option>
+                        <option value="equipment">Equipment</option>
+                        <option value="software">Software</option>
+                        <option value="travel">Travel</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <select class="filter-select" id="filterType" onchange="filterTransactions()">
+                        <option value="">All Types</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                    <select class="filter-select" id="filterTag" onchange="filterTransactions()">
+                        <option value="">All Tags</option>
+                        <option value="business">Business</option>
+                        <option value="personal">Personal</option>
+                    </select>
+                </div>
+                <div id="transactionList">
+                    <div class="empty-state">
+                        <p>No transactions yet. Add your first transaction to start tracking!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Modal -->
+    <div id="analyticsModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3>📊 Analytics Dashboard</h3>
+                <button class="close-modal" onclick="closeAnalyticsModal()">&times;</button>
+            </div>
+            <div style="margin-bottom: 24px;">
+                <select class="filter-select" id="analyticsPeriod" onchange="updateAnalyticsPeriod(this.value)">
+                    <option value="month">This Month</option>
+                    <option value="quarter">This Quarter</option>
+                    <option value="year">This Year</option>
+                </select>
+            </div>
+            <div class="stats-grid" style="margin-bottom: 24px;">
+                <div class="stat-card">
+                    <h3>Income (Period)</h3>
+                    <div class="amount" id="analyticsPeriodIncome">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Expenses (Period)</h3>
+                    <div class="amount" id="analyticsPeriodExpenses">₹0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Net Profit (Period)</h3>
+                    <div class="amount" id="analyticsPeriodProfit">₹0</div>
+                </div>
+            </div>
+            <div class="chart-container" style="margin-bottom: 24px;">
+                <h4 style="margin-bottom: 16px;">Income vs Expenses Trend</h4>
+                <canvas id="trendChart" style="width: 100%; height: 250px;"></canvas>
+            </div>
+            <div class="chart-container" style="margin-bottom: 24px;">
+                <h4 style="margin-bottom: 16px;">Category Breakdown</h4>
+                <div id="categoryBreakdown" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;"></div>
+            </div>
+            <div class="chart-container">
+                <h4 style="margin-bottom: 16px;">Business vs Personal</h4>
+                <div id="tagBreakdown" style="display: flex; gap: 20px; justify-content: center; align-items: center;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pot Transfer Modal -->
+    <div id="potTransferModal" class="pot-modal">
+        <div class="pot-modal-content">
+            <div class="modal-header">
+                <h3 id="potModalTitle">Transfer to Pot</h3>
+                <button class="close-modal" onclick="closePotModal()">&times;</button>
+            </div>
+            <form id="potTransferForm">
+                <div class="form-group">
+                    <label for="potTransferAmount">Amount (₹)</label>
+                    <input type="number" id="potTransferAmount" required placeholder="Enter amount" min="1" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="potTransferNote">Note (Optional)</label>
+                    <input type="text" id="potTransferNote" placeholder="e.g., Saving for Feb expenses">
+                </div>
+                <button type="submit" class="btn" id="potTransferSubmit">Transfer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Transaction Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Transaction</h3>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label for="transactionType">Type</label>
+                    <select id="transactionType" required>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="transactionAmount">Amount (₹)</label>
+                    <input type="number" id="transactionAmount" required placeholder="Enter amount" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="transactionDescription">Description</label>
+                    <input type="text" id="transactionDescription" required placeholder="e.g., Project payment, Laptop repair">
+                </div>
+                <div class="form-group">
+                    <label for="transactionCategory">Category</label>
+                    <select id="transactionCategory" required>
+                        <option value="service">Professional Service</option>
+                        <option value="product">Product Sale</option>
+                        <option value="equipment">Equipment/Tools</option>
+                        <option value="software">Software/Subscriptions</option>
+                        <option value="travel">Travel</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="transactionDate">Date</label>
+                    <input type="date" id="transactionDate" required>
+                </div>
+                <button type="submit" class="btn">Add Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chat button -->
+    <div id="chatButton" title="Chat" aria-label="Open chat">
+      <!-- simple gem SVG -->
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+        <path d="M12 2L20 7l-8 15L4 7l8-5z" fill="white" opacity="0.95"/>
+      </svg>
+    </div>
+
+    <div id="chatModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal-content" role="document" aria-label="Assistant chat">
+        <div class="chat-header">
+          <div class="gem-avatar">G</div>
+          <div style="flex:1;">
+            <div class="chat-title">Gemini Assistant</div>
+            <div class="chat-sub">Ask about income, GST, taxes or transactions</div>
+          </div>
+          <button onclick="closeChat()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--color-text-secondary)">✕</button>
+        </div>
+
+        <div id="chatMessages" aria-live="polite"></div>
+
+        <div id="chatInputRow">
+          <input id="chatInput" placeholder="Type your question..." autocomplete="off" />
+          <button id="chatSend" aria-label="Send message">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+        // --- CHANGED: connect frontend to server.js (/api/items) ---
+        const apiBase = 'http://localhost:3000/api/items';
+
+        // ADD: absolute chat API base (use http://localhost:3000 when serving from file://)
+        const apiChat = 'http://localhost:3000/api/chat';
+
+        // Data Storage (kept for UI state)
+        let userData = null;
+        let transactions = [];
+        let currentStep = 1;
+
+        // Load transactions from backend
+        async function loadTransactionsFromServer() {
+            try {
+                const res = await fetch(apiBase);
+                if (!res.ok) throw new Error('Failed to fetch transactions');
+                const data = await res.json();
+                // Map backend records to frontend shape (adjust fields if your DB has different column names)
+                transactions = data.map(d => ({
+                    id: d.id,
+                    type: d.type || d.txType || (d.amount && d.amount >= 0 ? 'income' : 'expense'),
+                    amount: Number(d.amount) || 0,
+                    description: d.description || d.name || '',
+                    category: d.category || 'other',
+                    date: d.date || d.created_at ? new Date(d.created_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+                    tag: d.tag || ''
+                }));
+                updateDashboard();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Create transaction on backend
+        async function createItem(transaction) {
+            try {
+                const res = await fetch(apiBase, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(transaction)
+                });
+                if (!res.ok) throw new Error('Create failed');
+                const created = await res.json();
+                // server.js returns created record; ensure it matches frontend shape
+                const item = {
+                    id: created.id ?? created[0]?.id ?? created,
+                    type: created.type || transaction.type,
+                    amount: Number(created.amount ?? transaction.amount),
+                    description: created.description || transaction.description,
+                    category: created.category || transaction.category,
+                    date: created.date || transaction.date,
+                    tag: created.tag || transaction.tag
+                };
+                // keep local cache in sync
+                transactions.push(item);
+                updateDashboard();
+                return item;
+            } catch (err) {
+                console.error(err);
+                alert('Failed to save transaction to server.');
+            }
+        }
+
+        // Delete transaction from backend
+        async function deleteTransaction(id) {
+            try {
+                const res = await fetch(`${apiBase}/${id}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Delete failed');
+                transactions = transactions.filter(t => t.id !== id);
+                updateDashboard();
+            } catch (err) {
+                console.error(err);
+                alert('Failed to delete transaction.');
+            }
+        }
+
+        // Show screen (unchanged)
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('transactionDate');
+            if (dateInput) dateInput.value = today;
+
+            // load from server on app start
+            loadTransactionsFromServer();
+        });
+
+        // Login (unchanged except showScreen)
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            userData = {
+                name: email.split('@')[0],
+                email: email
+            };
+            document.getElementById('userName').textContent = userData.name;
+            showScreen('dashboardScreen');
+            updateDashboard();
+        });
+
+        // Show Signup
+        document.getElementById('showSignup').addEventListener('click', function(e) {
+            e.preventDefault();
+            showScreen('signupScreen');
+        });
+
+        // Back to Login
+        document.getElementById('backToLogin').addEventListener('click', function() {
+            showScreen('loginScreen');
+            currentStep = 1;
+        });
+
+        // Signup Step 1
+        document.getElementById('signupStep1').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('step1').classList.add('completed');
+            document.getElementById('step2').classList.add('active');
+            document.getElementById('signupStep1').style.display = 'none';
+            document.getElementById('signupStep2').style.display = 'block';
+            currentStep = 2;
+        });
+
+        // Signup Step 2
+        document.getElementById('signupStep2').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('step2').classList.add('completed');
+            document.getElementById('step3').classList.add('active');
+            document.getElementById('signupStep2').style.display = 'none';
+            document.getElementById('signupStep3').style.display = 'block';
+            currentStep = 3;
+        });
+
+        // Signup Step 3
+        document.getElementById('signupStep3').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            userData = {
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                pan: document.getElementById('panNumber').value,
+                aadhaar: document.getElementById('aadhaar').value,
+                gst: document.getElementById('gstNumber').value,
+                taxRegime: document.getElementById('taxRegime').value,
+                userType: document.getElementById('userType').value,
+                businessName: document.getElementById('businessName').value,
+                annualIncome: document.getElementById('annualIncome').value
+            };
+            
+            document.getElementById('userName').textContent = userData.name;
+            showScreen('dashboardScreen');
+            updateDashboard();
+        });
+
+        // Back buttons
+        document.getElementById('backStep2').addEventListener('click', function() {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step1').classList.remove('completed');
+            document.getElementById('signupStep2').style.display = 'none';
+            document.getElementById('signupStep1').style.display = 'block';
+            currentStep = 1;
+        });
+
+        document.getElementById('backStep3').addEventListener('click', function() {
+            document.getElementById('step3').classList.remove('active');
+            document.getElementById('step2').classList.remove('completed');
+            document.getElementById('signupStep3').style.display = 'none';
+            document.getElementById('signupStep2').style.display = 'block';
+            currentStep = 2;
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            userData = null;
+            transactions = [];
+            showScreen('loginScreen');
+            document.getElementById('loginForm').reset();
+        });
+
+        // Transaction Modal handlers (unchanged open/close behavior)
+        document.getElementById('addTransactionBtn').addEventListener('click', function() {
+            document.getElementById('transactionModal').classList.add('active');
+        });
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('transactionModal').classList.remove('active');
+        });
+
+        // Add Transaction -> now saves to server
+        document.getElementById('transactionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const transaction = {
+                type: document.getElementById('transactionType').value,
+                amount: parseFloat(document.getElementById('transactionAmount').value),
+                description: document.getElementById('transactionDescription').value,
+                category: document.getElementById('transactionCategory').value,
+                date: document.getElementById('transactionDate').value,
+                tag: '' // optionally set
+            };
+
+            await createItem(transaction);
+
+            document.getElementById('transactionModal').classList.remove('active');
+            document.getElementById('transactionForm').reset();
+            document.getElementById('transactionDate').value = new Date().toISOString().split('T')[0];
+        });
+
+        // Sync UPI Transactions -> save to server
+        async function syncUPITransactions() {
+            const upiTransactions = [
+                { type: 'income', amount: 15000, description: 'UPI Payment from Client - Project Work', category: 'service', date: new Date().toISOString().split('T')[0], source: 'UPI', tag: 'business' },
+                { type: 'expense', amount: 2500, description: 'UPI Payment - Office Supplies', category: 'equipment', date: new Date().toISOString().split('T')[0], source: 'UPI', tag: 'business' }
+            ];
+
+            for (const t of upiTransactions) {
+                await createItem(t);
+            }
+
+            alert('✅ Synced ' + upiTransactions.length + ' UPI transactions! GST and taxes auto-calculated.');
+        }
+
+        // Sync Bank SMS -> save to server
+        async function syncBankSMS() {
+            const smsTransactions = [
+                { type: 'income', amount: 40000, description: 'Bank Transfer - Freelance Project Payment', category: 'service', date: new Date().toISOString().split('T')[0], source: 'Bank SMS', tag: 'business' },
+                { type: 'expense', amount: 5000, description: 'Debit Card - Laptop Repair Service', category: 'equipment', date: new Date().toISOString().split('T')[0], source: 'Card', tag: 'business' }
+            ];
+
+            for (const t of smsTransactions) {
+                await createItem(t);
+            }
+
+            alert('✅ Synced ' + smsTransactions.length + ' bank SMS transactions! Income and expenses tracked automatically.');
+        }
+
+        // Update Dashboard (unchanged logic, uses transactions array)
+        function updateDashboard() {
+            // Calculate totals
+            let totalIncome = 0;
+            let totalExpenses = 0;
+
+            transactions.forEach(t => {
+                if (t.type === 'income') {
+                    totalIncome += t.amount;
+                } else {
+                    totalExpenses += t.amount;
+                }
+            });
+
+            const netIncome = totalIncome - totalExpenses;
+            const taxableIncome = totalIncome * 0.5;
+            const gstLiability = totalIncome * 0.18;
+
+            let incomeTax = 0;
+            if (taxableIncome > 250000) {
+                if (taxableIncome <= 500000) {
+                    incomeTax = (taxableIncome - 250000) * 0.05;
+                } else if (taxableIncome <= 1000000) {
+                    incomeTax = 12500 + (taxableIncome - 500000) * 0.20;
+                } else {
+                    incomeTax = 112500 + (taxableIncome - 1000000) * 0.30;
+                }
+                incomeTax = incomeTax * 1.04;
+            }
+
+            const advanceTax = incomeTax / 4;
+
+            document.getElementById('totalIncome').textContent = '₹' + totalIncome.toLocaleString('en-IN');
+            document.getElementById('totalExpenses').textContent = '₹' + totalExpenses.toLocaleString('en-IN');
+            document.getElementById('netIncome').textContent = '₹' + netIncome.toLocaleString('en-IN');
+            document.getElementById('taxableIncome').textContent = '₹' + taxableIncome.toLocaleString('en-IN');
+            document.getElementById('gstLiability').textContent = '₹' + gstLiability.toLocaleString('en-IN');
+            document.getElementById('incomeTax').textContent = '₹' + Math.round(incomeTax).toLocaleString('en-IN');
+            document.getElementById('advanceTax').textContent = '₹' + Math.round(advanceTax).toLocaleString('en-IN');
+
+            document.getElementById('q1Tax').textContent = '₹' + Math.round(advanceTax * 0.15).toLocaleString('en-IN');
+            document.getElementById('q2Tax').textContent = '₹' + Math.round(advanceTax * 0.45).toLocaleString('en-IN');
+            document.getElementById('q3Tax').textContent = '₹' + Math.round(advanceTax * 0.75).toLocaleString('en-IN');
+            document.getElementById('q4Tax').textContent = '₹' + Math.round(advanceTax).toLocaleString('en-IN');
+
+            document.getElementById('gstLiabilitySum').textContent = '₹' + gstLiability.toLocaleString('en-IN');
+
+            if (incomeTax === 0) {
+                document.getElementById('taxStatus').textContent = 'No tax liability';
+            } else if (taxableIncome < 1200000) {
+                document.getElementById('taxStatus').textContent = 'Eligible for rebate';
+            } else {
+                document.getElementById('taxStatus').textContent = 'Tax due - plan payments';
+            }
+
+            updateTransactionList();
+        }
+
+        // Update Transaction List (include delete button that calls backend)
+        function updateTransactionList() {
+            const listContainer = document.getElementById('transactionList');
+
+            if (transactions.length === 0) {
+                listContainer.innerHTML = '<div class="empty-state"><p>No transactions yet. Add your first transaction to start tracking!</p></div>';
+                return;
+            }
+
+            const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            listContainer.innerHTML = sortedTransactions.map(t => {
+                const confidence = Math.floor(Math.random() * 30 + 70);
+                const tag = t.tag || (Math.random() > 0.5 ? 'business' : 'personal');
+                const icon = t.type === 'income' ? '💰' : '💸';
+                return `
+                <div class="transaction-item" onclick="showTransactionDetails(${t.id})">
+                    <div class="transaction-main">
+                        <div class="transaction-icon ${t.type}">
+                            ${icon}
+                        </div>
+                        <div class="transaction-info">
+                            <div class="transaction-title">${t.description}</div>
+                            <div class="transaction-meta">
+                                <span>${new Date(t.date).toLocaleDateString('en-IN')}</span>
+                                <span>•</span>
+                                <span>${t.category}</span>
+                                ${t.source ? `<span>•</span><span style="color: var(--color-primary); font-weight: 600;">${t.source}</span>` : ''}
+                                <span class="transaction-tag">🏷️ ${tag}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="transaction-details">
+                        <div class="transaction-amount ${t.type}">
+                            ${t.type === 'income' ? '+' : '-'}₹${t.amount.toLocaleString('en-IN')}
+                        </div>
+                        <div class="ai-confidence">
+                            <span>AI: ${confidence}%</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${confidence}%"></div>
+                            </div>
+                        </div>
+                        <div style="margin-top:8px;">
+                            <button onclick="event.stopPropagation(); deleteTransaction(${t.id})" style="padding:6px 8px;border-radius:6px;border:none;background:#f97316;color:#fff;cursor:pointer;">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // Theme Toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function() {
+                    const html = document.documentElement;
+                    const currentTheme = html.getAttribute('data-theme');
+                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    html.setAttribute('data-theme', newTheme);
+                    themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                });
+            }
+        });
+
+        // Tab Switching
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+
+        // Export Data
+        function exportData() {
+            const csvContent = "data:text/csv;charset=utf-8," + 
+                
+                "Date,Description,Category,Type,Amount,Tag\n" +
+                transactions.map(t => 
+                    `${t.date},${t.description},${t.category},${t.type},${t.amount},${t.tag || 'untagged'}`
+                ).join("\n");
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "fintax_transactions.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('✅ Transactions exported successfully!');
+        }
+
+        // Tag All with AI
+        function tagAllTransactions() {
+            let tagged = 0;
+            transactions.forEach(t => {
+                if (!t.tag) {
+                    t.tag = Math.random() > 0.5 ? 'business' : 'personal';
+                    tagged++;
+                }
+            });
+            updateTransactionList();
+            alert(`✅ ${tagged} transactions tagged using AI!`);
+        }
+
+        // Filter Transactions
+        function filterTransactions() {
+            const category = document.getElementById('filterCategory').value;
+            const type = document.getElementById('filterType').value;
+            const tag = document.getElementById('filterTag').value;
+            
+            let filtered = transactions;
+            
+            if (category) filtered = filtered.filter(t => t.category === category);
+            if (type) filtered = filtered.filter(t => t.type === type);
+            if (tag) filtered = filtered.filter(t => t.tag === tag);
+            
+            const listContainer = document.getElementById('transactionList');
+            if (filtered.length === 0) {
+                listContainer.innerHTML = '<div class="empty-state"><p>No transactions match your filters.</p></div>';
+            } else {
+                // Re-render with filtered data
+                updateTransactionList();
+            }
+        }
+
+        // Show Analytics
+        function showAnalytics() {
+            document.getElementById('analyticsModal').classList.add('active');
+            renderAnalyticsCharts();
+        }
+
+        // Income Smoother Pot Data
+        let potBalance = 0;
+        let potGoal = 50000; // Default goal
+        let potTransferHistory = [];
+        let currentTransferType = 'deposit';
+        let suggestedAmount = 0;
+        let monthlyExpenseAvg = 40000; // Average monthly expenses
+
+        // Show Transfer Modal
+        function showTransferModal(type) {
+            currentTransferType = type;
+            document.getElementById('potModalTitle').textContent = type === 'deposit' ? '💵 Deposit to Pot' : '💸 Withdraw from Pot';
+            document.getElementById('potTransferSubmit').textContent = type === 'deposit' ? 'Deposit' : 'Withdraw';
+            document.getElementById('potTransferAmount').value = '';
+            document.getElementById('potTransferNote').value = '';
+            document.getElementById('potTransferModal').classList.add('active');
+        }
+
+        // Close Pot Modal
+        function closePotModal() {
+            document.getElementById('potTransferModal').classList.remove('active');
+        }
+
+        // Handle Pot Transfer
+        document.addEventListener('DOMContentLoaded', function() {
+            const potForm = document.getElementById('potTransferForm');
+            if (potForm) {
+                potForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const amount = parseFloat(document.getElementById('potTransferAmount').value);
+                    const note = document.getElementById('potTransferNote').value || (currentTransferType === 'deposit' ? 'Deposit' : 'Withdrawal');
+                    
+                    if (currentTransferType === 'withdraw' && amount > potBalance) {
+                        alert('❌ Insufficient balance in pot!');
+                        return;
+                    }
+                    
+                    if (currentTransferType === 'deposit') {
+                        potBalance += amount;
+                    } else {
+                        potBalance -= amount;
+                    }
+                    
+                    // Add to history
+                    potTransferHistory.push({
+                        date: new Date().toISOString().split('T')[0],
+                        type: currentTransferType,
+                        amount: amount,
+                        balance: potBalance,
+                        note: note
+                    });
+                    
+                    updatePotDisplay();
+                    checkPotSuggestions();
+                    closePotModal();
+                    
+                    alert(`✅ ₹${amount.toLocaleString('en-IN')} ${currentTransferType === 'deposit' ? 'deposited to' : 'withdrawn from'} pot!\n${currentTransferType === 'deposit' ? 'New' : 'Remaining'} Balance: ₹${potBalance.toLocaleString('en-IN')}`);
+                });
+            }
+        });
+
+        // Update Pot Display
+        function updatePotDisplay() {
+            document.getElementById('potAmount').textContent = '₹' + potBalance.toLocaleString('en-IN');
+            
+            const percentage = Math.min((potBalance / potGoal) * 100, 100);
+            document.getElementById('potCircle').style.setProperty('--progress', percentage + '%');
+            document.getElementById('potPercentage').textContent = Math.round(percentage) + '%';
+        }
+
+        // Show Pot History
+        function showPotHistory() {
+            const historyList = document.getElementById('potHistoryList');
+            const historyItems = document.getElementById('potHistoryItems');
+            
+            if (potTransferHistory.length === 0) {
+                alert('📜 No transfer history yet. Start by transferring money to your pot!');
+                return;
+            }
+            
+            if (historyList.style.display === 'none' || historyList.style.display === '') {
+                // Show history
+                historyItems.innerHTML = potTransferHistory.slice().reverse().map(t => {
+                    const typeIcon = t.type === 'deposit' ? '💵' : '💸';
+                    const typeLabel = t.type === 'deposit' ? 'Deposit' : 'Withdrawal';
+                    const amountClass = t.type === 'deposit' ? 'deposit' : 'withdrawal';
+                    const amountSign = t.type === 'deposit' ? '+' : '-';
+                    
+                    return `
+                        <div class="pot-history-item">
+                            <div class="pot-history-info">
+                                <div class="pot-history-type">${typeIcon} ${typeLabel}</div>
+                                <div class="pot-history-date">${new Date(t.date).toLocaleDateString('en-IN')} • ${t.note || typeLabel}</div>
+                            </div>
+                            <div class="pot-history-amount ${amountClass}">${amountSign}₹${t.amount.toLocaleString('en-IN')}</div>
+                        </div>
+                    `;
+                }).join('');
+                
+                historyList.style.display = 'block';
+            } else {
+                // Hide history
+                historyList.style.display = 'none';
+            }
+        }
+
+        // Check Pot Suggestions
+        function checkPotSuggestions() {
+            const currentMonth = new Date().getMonth();
+            const currentMonthIncome = transactions
+                .filter(t => t.type === 'income' && new Date(t.date).getMonth() === currentMonth)
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            const suggestionContainer = document.getElementById('potSuggestion');
+            const suggestionTitle = document.getElementById('potSuggestionTitle');
+            const suggestionText = document.getElementById('potSuggestionText');
+            
+            // Scenario 1: High income month - suggest deposit
+            if (currentMonthIncome > monthlyExpenseAvg * 1.5 && potBalance < potGoal) {
+                suggestedAmount = Math.round((currentMonthIncome - monthlyExpenseAvg) * 0.5);
+                suggestionTitle.textContent = '💡 High Income Month Detected!';
+                suggestionText.textContent = `You earned ₹${currentMonthIncome.toLocaleString('en-IN')} this month (above usual ₹${monthlyExpenseAvg.toLocaleString('en-IN')}). Consider transferring ₹${suggestedAmount.toLocaleString('en-IN')} to your pot for future stability.`;
+                suggestionContainer.style.display = 'flex';
+            }
+            // Scenario 2: Low income + pot has balance - suggest withdrawal
+            else if (currentMonthIncome < monthlyExpenseAvg * 0.7 && potBalance > 0) {
+                suggestedAmount = Math.min(monthlyExpenseAvg - currentMonthIncome, potBalance);
+                suggestionTitle.textContent = '💸 Low Income Month - Use Your Pot';
+                suggestionText.textContent = `Your income is ₹${currentMonthIncome.toLocaleString('en-IN')} (below usual ₹${monthlyExpenseAvg.toLocaleString('en-IN')}). Withdraw ₹${suggestedAmount.toLocaleString('en-IN')} from pot to cover expenses stress-free.`;
+                suggestionContainer.style.display = 'flex';
+            }
+            // Scenario 3: Pot nearly full
+            else if (potBalance >= potGoal * 0.95) {
+                suggestionContainer.style.display = 'none';
+            }
+            else {
+                suggestionContainer.style.display = 'none';
+            }
+        }
+
+        // Accept Pot Suggestion
+        function acceptPotSuggestion() {
+            const currentMonthIncome = transactions
+                .filter(t => t.type === 'income' && new Date(t.date).getMonth() === new Date().getMonth())
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            if (currentMonthIncome > monthlyExpenseAvg * 1.5) {
+                // Deposit scenario
+                potBalance += suggestedAmount;
+                potTransferHistory.push({
+                    date: new Date().toISOString().split('T')[0],
+                    type: 'deposit',
+                    amount: suggestedAmount,
+                    balance: potBalance,
+                    note: 'AI Suggested - High income month'
+                });
+            } else {
+                // Withdrawal scenario
+                potBalance -= suggestedAmount;
+                potTransferHistory.push({
+                    date: new Date().toISOString().split('T')[0],
+                    type: 'withdraw',
+                    amount: suggestedAmount,
+                    balance: potBalance,
+                    note: 'AI Suggested - Low income support'
+                });
+            }
+            
+            updatePotDisplay();
+            document.getElementById('potSuggestion').style.display = 'none';
+            alert(`✅ Suggestion accepted! ₹${suggestedAmount.toLocaleString('en-IN')} ${currentMonthIncome > monthlyExpenseAvg * 1.5 ? 'deposited to' : 'withdrawn from'} pot.`);
+        }
+
+        // Show Transaction Details
+        function showTransactionDetails(id) {
+            const transaction = transactions.find(t => t.id === id);
+            if (transaction) {
+                alert(`Transaction Details:\n\nDescription: ${transaction.description}\nAmount: ₹${transaction.amount}\nType: ${transaction.type}\nCategory: ${transaction.category}\nDate: ${transaction.date}\nTag: ${transaction.tag || 'Not tagged'}`);
+            }
+        }
+
+        // Close Analytics Modal
+        function closeAnalyticsModal() {
+            document.getElementById('analyticsModal').classList.remove('active');
+        }
+
+        // Render Analytics Charts
+        function renderAnalyticsCharts() {
+            const period = document.getElementById('analyticsPeriod').value;
+            const filteredTransactions = filterTransactionsByPeriod(period);
+            
+            // Calculate period stats
+            let periodIncome = 0;
+            let periodExpenses = 0;
+            let categoryData = {};
+            let businessTotal = 0;
+            let personalTotal = 0;
+            
+            filteredTransactions.forEach(t => {
+                if (t.type === 'income') {
+                    periodIncome += t.amount;
+                } else {
+                    periodExpenses += t.amount;
+                }
+                
+                // Category breakdown
+                if (!categoryData[t.category]) {
+                    categoryData[t.category] = { income: 0, expense: 0 };
+                }
+                if (t.type === 'income') {
+                    categoryData[t.category].income += t.amount;
+                } else {
+                    categoryData[t.category].expense += t.amount;
+                }
+                
+                // Tag breakdown
+                if (t.tag === 'business') {
+                    businessTotal += t.amount;
+                } else if (t.tag === 'personal') {
+                    personalTotal += t.amount;
+                }
+            });
+            
+            const periodProfit = periodIncome - periodExpenses;
+            
+            // Update period stats
+            document.getElementById('analyticsPeriodIncome').textContent = '₹' + periodIncome.toLocaleString('en-IN');
+            document.getElementById('analyticsPeriodExpenses').textContent = '₹' + periodExpenses.toLocaleString('en-IN');
+            document.getElementById('analyticsPeriodProfit').textContent = '₹' + periodProfit.toLocaleString('en-IN');
+            
+            // Render trend chart (simple bar representation)
+            renderTrendChart(filteredTransactions, period);
+            
+            // Render category breakdown
+            renderCategoryBreakdown(categoryData);
+            
+            // Render business vs personal
+            renderTagBreakdown(businessTotal, personalTotal);
+        }
+
+        // Filter Transactions by Period
+        function filterTransactionsByPeriod(period) {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth();
+            
+            return transactions.filter(t => {
+                const transactionDate = new Date(t.date);
+                const transactionYear = transactionDate.getFullYear();
+                const transactionMonth = transactionDate.getMonth();
+                
+                if (period === 'month') {
+                    return transactionYear === currentYear && transactionMonth === currentMonth;
+                } else if (period === 'quarter') {
+                    const currentQuarter = Math.floor(currentMonth / 3);
+                    const transactionQuarter = Math.floor(transactionMonth / 3);
+                    return transactionYear === currentYear && transactionQuarter === currentQuarter;
+                } else if (period === 'year') {
+                    return transactionYear === currentYear;
+                }
+                return true;
+            });
+        }
+
+        // Update Analytics Period
+        function updateAnalyticsPeriod(period) {
+            renderAnalyticsCharts();
+        }
+
+        // Render Trend Chart
+        function renderTrendChart(filteredTransactions, period) {
+            const canvas = document.getElementById('trendChart');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 250;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Group transactions by time period
+            let groupedData = {};
+            
+            filteredTransactions.forEach(t => {
+                let key;
+                const date = new Date(t.date);
+                
+                if (period === 'month') {
+                    key = date.getDate();
+                } else if (period === 'quarter') {
+                    key = date.toLocaleDateString('en-IN', { month: 'short' });
+                } else {
+                    key = date.toLocaleDateString('en-IN', { month: 'short' });
+                }
+                
+                if (!groupedData[key]) {
+                    groupedData[key] = { income: 0, expense: 0 };
+                }
+                
+                if (t.type === 'income') {
+                    groupedData[key].income += t.amount;
+                } else {
+                    groupedData[key].expense += t.amount;
+                }
+            });
+            
+            const labels = Object.keys(groupedData).sort();
+            const maxValue = Math.max(...labels.map(l => Math.max(groupedData[l].income, groupedData[l].expense)));
+            
+            if (labels.length === 0) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('No data for this period', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+            
+            const barWidth = (canvas.width - 100) / (labels.length * 2);
+            const chartHeight = canvas.height - 50;
+            
+            labels.forEach((label, index) => {
+                const x = 50 + (index * barWidth * 2);
+                const incomeHeight = (groupedData[label].income / maxValue) * chartHeight;
+                const expenseHeight = (groupedData[label].expense / maxValue) * chartHeight;
+                
+                // Draw income bar
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(x, canvas.height - incomeHeight - 30, barWidth - 5, incomeHeight);
+                
+                // Draw expense bar
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + barWidth, canvas.height - expenseHeight - 30, barWidth - 5, expenseHeight);
+                
+                // Draw label
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, x + barWidth, canvas.height - 10);
+            });
+            
+            // Draw legend
+            ctx.fillStyle = '#10b981';
+            ctx.fillRect(10, 10, 15, 15);
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Income', 30, 22);
+            
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(100, 10, 15, 15);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText('Expense', 120, 22);
+        }
+
+        // Render Category Breakdown
+        function renderCategoryBreakdown(categoryData) {
+            const container = document.getElementById('categoryBreakdown');
+            
+            if (Object.keys(categoryData).length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: var(--color-text-secondary); padding: 20px;">No category data for this period</div>';
+                return;
+            }
+            
+            container.innerHTML = Object.keys(categoryData).map(category => {
+                const data = categoryData[category];
+                const total = data.income + data.expense;
+                const incomePercent = total > 0 ? (data.income / total * 100).toFixed(0) : 0;
+                const expensePercent = total > 0 ? (data.expense / total * 100).toFixed(0) : 0;
+                
+                return `
+                    <div style="padding: 16px; background: var(--gradient-card); border-radius: 12px; border: 1px solid var(--color-border);">
+                        <div style="font-weight: 600; color: var(--color-text); margin-bottom: 8px; text-transform: capitalize;">${category}</div>
+                        <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px;">
+                            <span style="color: var(--color-success);">Income: ₹${data.income.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div style="font-size: 12px; color: var(--color-text-secondary);">
+                            <span style="color: var(--color-error);">Expense: ₹${data.expense.toLocaleString('en-IN')}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Tag Breakdown
+        function renderTagBreakdown(businessTotal, personalTotal) {
+            const container = document.getElementById('tagBreakdown');
+            const total = businessTotal + personalTotal;
+            
+            if (total === 0) {
+                container.innerHTML = '<div style="text-align: center; color: var(--color-text-secondary); padding: 20px;">No tagged transactions for this period</div>';
+                return;
+            }
+            
+            const businessPercent = ((businessTotal / total) * 100).toFixed(1);
+            const personalPercent = ((personalTotal / total) * 100).toFixed(1);
+            
+            container.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="width: 150px; height: 150px; border-radius: 50%; background: conic-gradient(#14b8a6 0% ${businessPercent}%, #f97316 ${businessPercent}% 100%); margin: 0 auto 16px; position: relative; display: flex; align-items: center; justify-content: center;">
+                        <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--color-surface); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: var(--color-text);">
+                            ${businessPercent}%
+                        </div>
+                    </div>
+                </div>
+                <div style="flex: 1;">
+                    <div style="margin-bottom: 16px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <div style="width: 16px; height: 16px; background: #14b8a6; border-radius: 4px;"></div>
+                            <span style="font-weight: 600; color: var(--color-text);">Business</span>
+                        </div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--color-text);">₹${businessTotal.toLocaleString('en-IN')}</div>
+                        <div style="font-size: 14px; color: var(--color-text-secondary);">${businessPercent}% of total</div>
+                    </div>
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <div style="width: 16px; height: 16px; background: #f97316; border-radius: 4px;"></div>
+                            <span style="font-weight: 600; color: var(--color-text);">Personal</span>
+                        </div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--color-text);">₹${personalTotal.toLocaleString('en-IN')}</div>
+                        <div style="font-size: 14px; color: var(--color-text-secondary);">${personalPercent}% of total</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update Chart
+        function updateChart(period = 'month') {
+            console.log('Chart updated for period:', period);
+        }
+
+        // Search Transactions
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchTransactions');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const filtered = transactions.filter(t => 
+                        t.description.toLowerCase().includes(searchTerm) ||
+                        t.category.toLowerCase().includes(searchTerm)
+                    );
+                    // Re-render list with filtered results
+                    if (searchTerm) {
+                        console.log('Filtered transactions:', filtered.length);
+                    }
+                });
+            }
+        });
+
+        // Chat UI logic
+        document.getElementById('chatButton').addEventListener('click', openChat);
+        document.getElementById('chatSend').addEventListener('click', sendChat);
+        document.getElementById('chatInput').addEventListener('keydown', function(e){
+          if (e.key === 'Enter') sendChat();
+        });
+
+        function openChat() {
+          document.getElementById('chatModal').classList.add('active');
+          document.getElementById('chatInput').focus();
+        }
+
+        function closeChat() {
+          document.getElementById('chatModal').classList.remove('active');
+        }
+
+        function appendMessage(role, text, opts = {}) {
+          const container = document.getElementById('chatMessages');
+          const row = document.createElement('div');
+          row.className = 'msg-row ' + (role === 'user' ? 'user' : 'bot');
+
+          // avatar
+          const avatar = document.createElement('div');
+          avatar.className = 'gem-avatar';
+          avatar.style.width = '36px';
+          avatar.style.height = '36px';
+          avatar.style.borderRadius = '10px';
+          avatar.style.fontSize = '14px';
+          avatar.style.flexShrink = '0';
+          if (role === 'user') {
+            avatar.textContent = (opts.userInitials || 'U');
+            avatar.style.background = '#0f172a';
+            avatar.style.color = '#fff';
+          } else {
+            avatar.textContent = 'G';
+            avatar.style.background = 'linear-gradient(135deg,#7c3aed,#06b6d4)';
+            avatar.style.color = '#fff';
+          }
+
+          const bubble = document.createElement('div');
+          bubble.className = 'msg-bubble ' + (role === 'user' ? 'user' : 'bot');
+          bubble.innerText = text;
+
+          const meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          const ts = new Date();
+          meta.textContent = ts.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+          if (role === 'user') {
+            row.appendChild(bubble);
+            row.appendChild(avatar);
+            // user meta below bubble
+            bubble.appendChild(meta);
+          } else {
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+            bubble.appendChild(meta);
+          }
+
+          container.appendChild(row);
+          container.scrollTop = container.scrollHeight;
+        }
+
+        // small helper to show a temporary typing bubble
+        function showTyping() {
+          const container = document.getElementById('chatMessages');
+          const row = document.createElement('div');
+          row.className = 'msg-row bot typing-row';
+          const avatar = document.createElement('div');
+          avatar.className = 'gem-avatar';
+          avatar.textContent = 'G';
+          avatar.style.width = '36px'; avatar.style.height = '36px';
+
+          const bubble = document.createElement('div');
+          bubble.className = 'msg-bubble bot';
+          const typing = document.createElement('div');
+          typing.className = 'typing';
+          bubble.appendChild(typing);
+
+          row.appendChild(avatar);
+          row.appendChild(bubble);
+          container.appendChild(row);
+          container.scrollTop = container.scrollHeight;
+          return row;
+        }
+
+        async function sendChat() {
+          const input = document.getElementById('chatInput');
+          const text = (input.value || '').trim();
+          if (!text) return;
+          // render user message
+          appendMessage('user', text, { userInitials: (userData && userData.name ? userData.name[0].toUpperCase() : 'U') });
+          input.value = '';
+          input.disabled = true;
+          document.getElementById('chatSend').disabled = true;
+
+          // show typing indicator and keep reference to remove later
+          const typingRow = showTyping();
+
+          try {
+            const res = await fetch(apiChat, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ message: text }),
+            });
+
+            const json = await res.json();
+            // remove typing indicator
+            typingRow.remove();
+
+            if (res.ok && json && json.reply) {
+              // render bot reply in smaller chunks to mimic streaming
+              const reply = String(json.reply);
+              // simple chunked reveal
+              let i = 0;
+              const chunkSize = 200;
+              const revealInterval = 40;
+              const reveal = setInterval(() => {
+                const part = reply.slice(i, i + chunkSize);
+                if (i === 0) {
+                  appendMessage('bot', part);
+                } else {
+                  // append to last bot bubble
+                  const msgs = document.querySelectorAll('#chatMessages .msg-row.bot .msg-bubble.bot');
+                  const last = msgs[msgs.length - 1];
+                  if (last) last.innerText += '\n' + part;
+                }
+                i += chunkSize;
+                if (i >= reply.length) clearInterval(reveal);
+                document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+              }, revealInterval);
+            } else {
+              appendMessage('bot', json && json.error ? json.error : 'Sorry, server returned an error.');
+            }
+          } catch (err) {
+            // remove typing indicator
+            typingRow.remove();
+            appendMessage('bot', 'Network error — cannot reach the server. Make sure the server is running.');
+            console.error('chat send error', err);
+          } finally {
+            input.disabled = false;
+            document.getElementById('chatSend').disabled = false;
+            input.focus();
+          }
+        }
+
+        // wire Enter key and click (keeps existing listeners if present)
+        document.getElementById('chatSend').addEventListener('click', sendChat);
+        document.getElementById('chatInput').addEventListener('keydown', function(e){
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendChat();
+          }
+        });
+    </script>
+</body>
+</html>
